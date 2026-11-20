@@ -15,15 +15,21 @@ dependencies = [
     "scikit-learn",
     "matplotlib",
     "ruptures",
-    "pingouin",
     "missingno",
-    "pyreadr",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest",
     "ipykernel",
+]
+# 설치 실패가 잦고 쓰는 곳이 좁아 따로 뺀다.
+#   pyreadr   : TEP 확장판(Rieth 2017) .RData 를 쓸 때만. week0 D1 에서 쓸지 정한다
+#               (Braatz 원본 .dat 만 쓰면 필요 없다). macOS 에서 휠이 없으면 librdata 소스 빌드로 떨어진다
+#   pingouin  : week4 D1 부분상관 대조 1곳. 의존 트리가 넓어 버전 충돌이 잦다
+extra = [
+    "pyreadr",
+    "pingouin",
 ]
 
 [tool.setuptools.packages.find]

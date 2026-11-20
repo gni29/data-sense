@@ -86,6 +86,11 @@ TEP(재현 데이터)와 Flotation(실데이터)으로 5주간 데이터 감각�
 | `cookbook/05_monitoring.md` | 다변량 관리도 |
 | `cookbook/references.md` | 참고 문헌 |
 
+## notes
+
+매주 D5 정리와 그날의 해석을 글로 남긴다. 코드는 `src/dsense/`, 과정은 `notebooks/`, 결론과
+틀린 해석은 `notes/`. 자세한 건 `notes/README.md`.
+
 ## 환경
 
 ```bash
@@ -95,11 +100,23 @@ pip install -e ".[dev]"
 python -c "import dsense"
 ```
 
-주피터 커널: `data-sense` 로 등록돼 있다.
+주피터 커널은 `data-sense` 로 등록돼 있다. 다시 만들어야 하면:
 
 ```bash
 python -m ipykernel install --user --name data-sense --display-name "data-sense"
 ```
+
+### 선택 설치
+
+`pyreadr`(TEP 확장판 .RData)와 `pingouin`(week4 D1 부분상관 대조)은 따로 뺐다.
+설치가 깨지기 쉽고 쓰는 곳이 좁아서, 필요해질 때 받는다.
+
+```bash
+pip install -e ".[dev,extra]"
+```
+
+- `pyreadr` — TEP 확장판(Rieth 2017)을 쓰기로 정했을 때만. Braatz 원본 `.dat` 만 쓰면 필요 없다.
+- `pingouin` — `partial_corr` 대조 1곳. 없으면 그 테스트만 skip 한다.
 
 ## 데이터
 

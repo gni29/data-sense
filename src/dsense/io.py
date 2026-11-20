@@ -42,6 +42,9 @@ def load_tep_dat(path: str | Path, transpose: bool | None = None) -> pd.DataFram
 def load_tep_rdata(path: str | Path) -> dict[str, pd.DataFrame]:
     """TEP 확장판(Rieth 2017) .RData 파일 1개를 읽는다.
 
+    pyreadr 가 필요하다 (선택 의존성 — `pip install -e ".[extra]"`).
+    모듈 import 때가 아니라 이 함수 안에서 import 한다.
+
     입력
     ----
     path : .RData 파일 경로
