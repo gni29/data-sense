@@ -1,4 +1,6 @@
-data/
+# data/ 내용은 커밋하지 않는다. 폴더 구조만 .gitkeep 으로 남긴다
+data/**
+!data/**/
 !data/**/.gitkeep
 .venv/
 __pycache__/
