@@ -16,6 +16,8 @@ dependencies = [
     "matplotlib",
     "ruptures",
     "missingno",
+    "duckdb",      # Phase 0 week B 부터 SQL 연습 (서버 없이 csv·DataFrame 을 SQL 로)
+    "tabulate",    # DataFrame.to_markdown — 노트에 표를 옮길 때
 ]
 
 [project.optional-dependencies]
