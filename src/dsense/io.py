@@ -14,6 +14,7 @@ load_flotation    : Flotation csv → DataFrame
 
 from __future__ import annotations
 
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import pandas as pd
@@ -72,3 +73,84 @@ def load_flotation(path: str | Path) -> pd.DataFrame:
     숫자 열이 object 로 남으면 소수점 구분자 해석이 틀린 것이다.
     """
     raise NotImplementedError
+
+
+# ---------------------------------------------------------------------------
+# Phase 0 A2~A4 초안 — 노트북에서 만든 것을 옮겨 왔다 (A5)
+# ---------------------------------------------------------------------------
+
+def summarize(path: str | Path, n_lines: int = 5, *, sep: str | None = None) -> dict:
+    """파일 하나의 크기·줄 수·앞 n줄 토큰 수를 dict로 돌려준다"""
+    path = Path(path)
+    with open(path, encoding="utf-8") as f:
+        lines = f.readlines()
+    tokens = [len(t.split(sep)) for t in lines[:n_lines]]
+    answer = {"size": path.stat().st_size, "n_lines": len(lines), "tokens": tokens}
+    return answer
+
+
+def summarize_many(*paths, **kwargs):
+    """여러 파일을 summarize 해서 {파일 이름: 요약} dict로 돌려준다. kwargs 는 summarize 로 넘긴다"""
+    answer = {}
+    for path in paths:
+        answer[Path(path).name] = summarize(path, **kwargs)
+    return answer
+
+
+def load_all(paths: list[Path]) -> tuple[dict[str, list[float]], list[tuple[str, str]]]:
+    """파일들을 숫자 리스트로 읽는다. 실패한 파일은 (이름, 예외 종류 이름)으로 따로 모은다"""
+    ok = {}
+    failed = []
+    for p in paths:
+        p = Path(p)
+        try:
+            tokens = p.read_text(encoding="utf-8").split()
+            values = [float(t) for t in tokens]
+            if not values:
+                raise ValueError(f"숫자가 없다: {p.name}")
+            ok[p.name] = values
+        except (ValueError, OSError) as e:
+            failed.append((p.name, type(e).__name__))
+    return ok, failed
+
+
+@dataclass
+class DatasetMeta:
+    """데이터 파일 하나의 메타정보"""
+
+    name: str
+    path: Path
+    n_rows: int
+    n_cols: int
+    kind: str
+    notes: list[str] = field(default_factory=list)
+
+    @classmethod
+    def from_path(cls, path):
+        results = summarize(path)
+        name = Path(path).stem
+        n_rows = results["n_lines"]
+        n_cols = results["tokens"][0]
+        if name.endswith("_te"):
+            kind = "test"
+        else:
+            kind = "train"
+        return cls(name=name, path=path, n_rows=n_rows, n_cols=n_cols, kind=kind)
+
+    def __post_init__(self):
+        kind = self.kind
+        if kind != "train" and kind != "test":
+            raise ValueError
+
+    @property
+    def shape(self):
+        n_cols = self.n_cols
+        n_rows = self.n_rows
+        return (n_rows, n_cols)
+if __name__=="__main__":
+    root = Path(__file__).resolve().parents[2]       # ① 저장소 루트 (/Users/jpj/data-sense)
+    tep_dir = root / "data" / "raw" / "tep"          # ② TEP 파일이 있는 폴더
+    for path in sorted(tep_dir.glob("*.dat")):       # ③ .dat 파일을 이름순으로 하나씩
+        info = summarize(path)                       #    파일 하나 요약 → dict
+        print(path.name, info["n_lines"], info["tokens"][0])   # 이름, 줄 수, 첫 줄 토큰 수
+    
